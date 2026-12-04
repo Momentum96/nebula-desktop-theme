@@ -7,8 +7,8 @@ Herdr 앱과 Discord(Vencord)를 같은 네뷸라 배경, 보라 포인트, Mono
 
 | 경로 | 내용 |
 |---|---|
-| `herdr/layouts/main-nebula.json` | Herdr 레이아웃. 기본 `main`(0.1.16)을 복제해 창 전체에 배경 이미지를 `cover`로 깔고 터미널 배경을 투명(`terminal_opacity: 0`)하게 둠 |
-| `herdr/layouts/main-nebula-glass.json` | macOS 반투명 레이아웃. 작업 영역뿐 아니라 왼쪽 사이드바와 상단 탭바도 바탕화면을 비춤 |
+| `herdr/layouts/main-nebula.json` | Herdr 레이아웃. 기본 `main`(0.1.20)을 복제해 창 전체에 배경 이미지를 `cover`로 깔고 작업 영역과 터미널 배경을 투명(`terminal_opacity: 0`)하게 둠. 사이드바와 파일·변경 패널은 읽기 쉽게 `chrome` 색을 유지 |
+| `herdr/layouts/main-nebula-glass.json` | 반투명 레이아웃(`window_blur`). 작업 영역뿐 아니라 왼쪽 사이드바와 상단 탭바도 바탕화면을 비춤 |
 | `herdr/backgrounds/nebula-1536x1024.png` | 배경 이미지 원본 |
 | `herdr/themes/dracula.json` | Herdr 색 테마(Herdr에 이미 있으면 건드리지 않음) |
 | `herdr/settings.theme.json` | Herdr `settings.json`에 합칠 항목: 서체, 크기, dark, dracula |
@@ -23,7 +23,8 @@ Discord 테마 요약: 배경은 네뷸라 이미지 위에 검정 30%, 포인�
 
 ## 사전 조건
 
-- Python 3.9 이상
+- Herdr 앱 0.1.20 이상. 레이아웃이 0.1.20의 `sheet-side`, `sheet-tabs`, `sheet-pane` 모드를 쓰므로 그보다 낮은 버전이면 앱을 먼저 업데이트합니다.
+- Python 3.9 이상. Windows에서 `python`이 Microsoft Store 바로가기뿐이면(`python --version`이 버전을 출력하지 않음) Python을 설치합니다.
 - 서체 **Monoplex KR Nerd Font**: https://github.com/y-kim/monoplex 릴리스 `monoplex-kr-nerd-font-1.3.0`(Latest인 CJK판이 아님)의 `MonoplexKRNerdFont_v1.3.0.zip` 안에 있는 `MonoplexKRNerdFont-*.ttf`를 설치합니다.
   - 패밀리 이름은 `Monoplex KR Nerd Font`입니다. 예전 버전(0.0.x, 패밀리 `Monoplex KR Nerd`)이 깔려 있으면 지우고, 그 이름을 쓰는 다른 앱 설정도 새 이름으로 바꿉니다. macOS에서는 `~/.config` 말고도 `~/Library/Application Support/{Code,Cursor}/User/settings.json` 같은 곳에 예전 이름이 남기 쉽습니다.
   - macOS: `~/Library/Fonts/`에 복사
@@ -37,9 +38,9 @@ Discord 테마 요약: 배경은 네뷸라 이미지 위에 검정 30%, 포인�
   - Windows `%APPDATA%\Vencord`
   - Vesktop은 폴더 구조가 다르므로 이 스크립트 대상이 아닙니다.
 
-## macOS 반투명 프리셋
+## 반투명 프리셋
 
-현재 MacBook과 같은 반투명 설정을 쓰려면 아래 적용 절차의 명령에 `--glass`를 붙입니다. Herdr는 0.1.17에서 확인했습니다.
+현재 MacBook과 같은 반투명 설정을 쓰려면 아래 적용 절차의 명령에 `--glass`를 붙입니다. Herdr의 `window_blur`는 macOS, Windows, 일부 Wayland 컴포지터에서 동작합니다. Windows에서는 Herdr만 지원하므로 `--glass --only herdr`로 실행합니다. Discord 반투명은 macOS 전용입니다.
 
 ```sh
 python3 scripts/apply.py --glass --dry-run
@@ -86,5 +87,10 @@ python3 scripts/apply.py --glass --only discord
 
 ## 알려진 점
 
-- `main-nebula`는 Herdr 0.1.16의 `main`을 복제한 것입니다. Herdr가 크게 바뀌어 레이아웃이 깨지면, 최신 `main`을 `herdr-app do layout.clone '{"name":"main","as":"main-nebula"}'`로 다시 복제한 뒤 이 파일의 `background`, `terminal_opacity`, `terminal_padding`, `divider`, `titlebar`, `traffic_lights`, `work-body`의 `pane` 값을 옮깁니다.
+- `main-nebula`는 Herdr 0.1.20의 `main`을 복제한 것입니다. Herdr가 크게 바뀌어 레이아웃이 깨지면 최신 `main`을 `herdr-app do layout.clone '{"name":"main","as":"main-nebula"}'`로 다시 복제합니다. 그다음 이 파일의 값을 옮깁니다.
+  - 루트: `background`(이미지), `terminal_opacity: 0`
+  - 투명(`#00000000`)으로 둘 곳: `sheet`, `main`과 그 `pane` 배경. `pane_gaps` 옵션의 `sheet`, `main` 배경도 같습니다.
+  - `chrome`으로 둘 곳: `sidebar`, `panel`
+  - 빼는 것: `sheet`와 `pane_gaps` 옵션의 `corners`. 둥근 모서리는 바깥을 불투명 색으로 칠하므로 배경 이미지 위에서 모서리가 각지게 보입니다.
+  - glass는 루트 `window_blur: true`와 반투명 `background`, `colors`를 씁니다. 사이드바는 투명입니다.
 - Discord 화면 확인용으로 창만 따로 캡처하면(macOS Cmd+Shift+4 → 스페이스) 창 뒤가 빠져서 실제와 다르게 보일 수 있습니다. 영역이나 전체 화면 캡처로 확인합니다.

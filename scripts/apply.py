@@ -155,10 +155,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Apply the nebula Herdr layout and Discord (Vencord) theme.")
     parser.add_argument("--only", choices=["herdr", "discord"], help="apply one part only")
     parser.add_argument("--dry-run", action="store_true", help="print what would change, write nothing")
-    parser.add_argument("--glass", action="store_true", help="use the macOS translucent wallpaper preset")
+    parser.add_argument("--glass", action="store_true", help="use the translucent wallpaper preset (Herdr: macOS, Windows; Discord: macOS)")
     args = parser.parse_args()
-    if args.glass and sys.platform != "darwin":
-        parser.error("--glass is only supported on macOS")
+    if args.glass and sys.platform != "darwin" and args.only != "herdr":
+        parser.error("--glass for Discord is only supported on macOS; use --glass --only herdr")
     a = Applier(args.dry_run)
     if args.only in (None, "herdr"):
         apply_herdr(a, args.glass)
