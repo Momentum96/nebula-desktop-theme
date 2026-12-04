@@ -81,7 +81,8 @@ def apply_herdr(a: Applier, glass: bool) -> None:
     a.copy(src / "layouts" / f"{LAYOUT}.json", home / "layouts" / f"{LAYOUT}.json")
     if glass:
         a.copy(src / "layouts" / f"{GLASS_LAYOUT}.json", home / "layouts" / f"{GLASS_LAYOUT}.json")
-    a.copy(src / "backgrounds" / "nebula-1536x1024.png", home / "backgrounds" / "nebula-1536x1024.png")
+    for image in ("nebula-1536x1024.png", "nebula-1536x1024-glass.png"):
+        a.copy(src / "backgrounds" / image, home / "backgrounds" / image)
     theme = home / "themes" / "dracula.json"
     if theme.exists():
         a.log(f"keep   {theme} (already present)")
@@ -155,10 +156,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Apply the nebula Herdr layout and Discord (Vencord) theme.")
     parser.add_argument("--only", choices=["herdr", "discord"], help="apply one part only")
     parser.add_argument("--dry-run", action="store_true", help="print what would change, write nothing")
-    parser.add_argument("--glass", action="store_true", help="use the translucent wallpaper preset (Herdr: macOS, Windows; Discord: macOS)")
+    parser.add_argument("--glass", action="store_true", help="use the macOS animated-wallpaper preset (no nebula image)")
     args = parser.parse_args()
-    if args.glass and sys.platform != "darwin" and args.only != "herdr":
-        parser.error("--glass for Discord is only supported on macOS; use --glass --only herdr")
+    if args.glass and sys.platform != "darwin":
+        parser.error("--glass is only supported on macOS (main-nebula is already translucent)")
     a = Applier(args.dry_run)
     if args.only in (None, "herdr"):
         apply_herdr(a, args.glass)

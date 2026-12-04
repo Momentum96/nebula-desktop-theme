@@ -5,6 +5,7 @@
     "version": "0.1.20"
   },
   "title": "main-nebula",
+  "window_blur": true,
   "type": "row",
   "options": {
     "pane_gaps": {
@@ -51,7 +52,7 @@
             }
           },
           "panel": {
-            "background": "chrome",
+            "background": "#16172bb3",
             "padding": 0
           }
         },
@@ -75,7 +76,7 @@
             }
           },
           "panel": {
-            "background": "chrome",
+            "background": "#16172bb3",
             "padding": 0
           }
         },
@@ -99,7 +100,7 @@
             }
           },
           "panel": {
-            "background": "chrome",
+            "background": "#16172bb3",
             "padding": 0
           }
         }
@@ -160,7 +161,7 @@
     16
   ],
   "background": {
-    "image": "backgrounds/nebula-1536x1024.png",
+    "image": "backgrounds/nebula-1536x1024-glass.png",
     "fit": "cover"
   },
   "terminal_padding": [
@@ -246,7 +247,7 @@
           }
         }
       ],
-      "background": "chrome"
+      "background": "#16172bb3"
     },
     {
       "id": "work",
@@ -355,7 +356,7 @@
                     1,
                     0
                   ],
-                  "background": "chrome"
+                  "background": "#16172bb3"
                 }
               ],
               "divider": {

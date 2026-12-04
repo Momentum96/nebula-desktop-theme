@@ -7,9 +7,10 @@ Herdr 앱과 Discord(Vencord)를 같은 네뷸라 배경, 보라 포인트, Mono
 
 | 경로 | 내용 |
 |---|---|
-| `herdr/layouts/main-nebula.json` | Herdr 레이아웃. 기본 `main`(0.1.20)을 복제해 창 전체에 배경 이미지를 `cover`로 깔고 작업 영역과 터미널 배경을 투명(`terminal_opacity: 0`)하게 둠. 사이드바와 파일·변경 패널은 읽기 쉽게 `chrome` 색을 유지 |
-| `herdr/layouts/main-nebula-glass.json` | 반투명 레이아웃(`window_blur`). 작업 영역뿐 아니라 왼쪽 사이드바와 상단 탭바도 바탕화면을 비춤 |
+| `herdr/layouts/main-nebula.json` | Herdr 기본 테마 레이아웃. 기본 `main`(0.1.20)을 복제해 창 전체에 네뷸라 이미지를 `cover`로 깔고, `window_blur`로 창 뒤를 흐리게 비춤(glass). 작업 영역과 터미널 배경은 투명(`terminal_opacity: 0`), 사이드바와 파일·변경 패널은 읽기 쉽게 반투명 남색(`#16172bb3`) |
+| `herdr/layouts/main-nebula-glass.json` | macOS 움직이는 바탕화면용 프리셋(`--glass`). 네뷸라 이미지 없이 바탕화면 영상만 비춤 |
 | `herdr/backgrounds/nebula-1536x1024.png` | 배경 이미지 원본 |
+| `herdr/backgrounds/nebula-1536x1024-glass.png` | `main-nebula`가 쓰는 배경. 원본을 불투명도 80%로 만든 것이라 창 뒤가 흐리게 비침 |
 | `herdr/themes/dracula.json` | Herdr 색 테마(Herdr에 이미 있으면 건드리지 않음) |
 | `herdr/settings.theme.json` | Herdr `settings.json`에 합칠 항목: 서체, 크기, dark, dracula |
 | `discord/theme.src.css` | Discord 테마 원본. 배경 자리는 `__NEBULA_BG_DATA_URI__` |
@@ -38,9 +39,13 @@ Discord 테마 요약: 배경은 네뷸라 이미지 위에 검정 30%, 포인�
   - Windows `%APPDATA%\Vencord`
   - Vesktop은 폴더 구조가 다르므로 이 스크립트 대상이 아닙니다.
 
-## 반투명 프리셋
+## 반투명(glass)
 
-현재 MacBook과 같은 반투명 설정을 쓰려면 아래 적용 절차의 명령에 `--glass`를 붙입니다. Herdr의 `window_blur`는 macOS, Windows, 일부 Wayland 컴포지터에서 동작합니다. Windows에서는 Herdr만 지원하므로 `--glass --only herdr`로 실행합니다. Discord 반투명은 macOS 전용입니다.
+기본 `main-nebula`가 이미 glass입니다. 네뷸라 이미지를 불투명도 80%로 깔고 `window_blur`를 켜서, 이미지 뒤로 창 뒤 화면이 흐리게 비칩니다. Herdr의 `window_blur`는 macOS, Windows, 일부 Wayland 컴포지터에서 동작합니다(Windows 0.1.20에서 확인). 블러를 지원하지 않는 환경에서는 이미지가 덜 진하게 보일 수 있습니다. 비침 정도를 바꾸려면 원본에서 불투명도를 달리해 `nebula-1536x1024-glass.png`를 다시 만듭니다.
+
+## macOS 움직이는 바탕화면 프리셋
+
+MacBook처럼 바탕화면에 네뷸라 영상을 깔고 쓰려면 아래 적용 절차의 명령에 `--glass`를 붙입니다(macOS 전용). 이 프리셋은 네뷸라 이미지를 빼고 바탕화면만 비춥니다.
 
 ```sh
 python3 scripts/apply.py --glass --dry-run
@@ -52,7 +57,7 @@ python3 scripts/apply.py --glass --only discord
 - Herdr는 `main-nebula-glass`로 전환합니다. 원래 `main-nebula` 레이아웃도 함께 설치됩니다.
 - Discord는 기존 NOWAYWORK 테마를 유지하고, QuickCSS에 이 저장소가 관리하는 블록만 추가합니다. 개인 QuickCSS는 보존합니다.
 - 움직이는 바탕화면은 별도입니다. 이 스크립트는 Wallnetic을 설치하거나 영상을 다운로드하지 않습니다. 원한다면 Wallnetic에서 Looksets의 **Cosmic Purple Nebula** MP4를 설정합니다. Discord에서 영상 움직임이 창을 통해 보이는지는 확인하지 않았습니다.
-- 정적 배경으로 돌아가려면 `--glass` 없이 다시 실행합니다. Herdr는 `main-nebula`로 돌아가고, Discord는 관리 블록만 제거합니다.
+- 네뷸라 이미지 테마로 돌아가려면 `--glass` 없이 다시 실행합니다. Herdr는 `main-nebula`로 돌아가고, Discord는 관리 블록만 제거합니다.
 
 ## AI 에이전트 적용 절차
 
@@ -65,7 +70,7 @@ python3 scripts/apply.py --glass --only discord
 4. Herdr 적용: `python3 scripts/apply.py --only herdr`
    - 레이아웃, 배경, 설정은 Herdr가 바로 다시 읽습니다(재시작 불필요).
    - `herdr-app`가 PATH에 있으면 스크립트가 `herdr-app do layout.switch '{"name":"main-nebula"}'`로 레이아웃을 바꿉니다. 없으면 앱에서 `ctrl-shift-l`로 `main-nebula`를 고르라고 사람에게 안내합니다.
-   - 확인: `herdr-app shot herdr.png`로 창을 캡처해 배경 이미지가 보이는지 봅니다(화면 녹화 권한 불필요).
+   - 확인: `herdr-app shot herdr.png`로 창을 캡처해 배경 이미지가 보이는지 봅니다(화면 녹화 권한 불필요). 이 캡처는 창 뒤를 담지 않아 반투명 부분이 회색으로 나오므로, glass는 실제 화면(전체 화면 캡처)으로 확인합니다.
 5. Discord 적용: **Discord를 완전히 종료한 뒤**(macOS는 Cmd+Q) `python3 scripts/apply.py --only discord`를 실행하고 Discord를 다시 켭니다.
    - Vencord는 설정을 메모리에 들고 있어서, Discord가 켜진 채로 설정 파일을 고치면 반영되지 않고 나중에 덮어써질 수 있습니다.
    - 사람이 Discord를 쓰고 있으면 종료 전에 반드시 허락을 받습니다.
@@ -88,9 +93,9 @@ python3 scripts/apply.py --glass --only discord
 ## 알려진 점
 
 - `main-nebula`는 Herdr 0.1.20의 `main`을 복제한 것입니다. Herdr가 크게 바뀌어 레이아웃이 깨지면 최신 `main`을 `herdr-app do layout.clone '{"name":"main","as":"main-nebula"}'`로 다시 복제합니다. 그다음 이 파일의 값을 옮깁니다.
-  - 루트: `background`(이미지), `terminal_opacity: 0`
+  - 루트: `window_blur: true`, `background`(`nebula-1536x1024-glass.png` 이미지), `terminal_opacity: 0`
   - 투명(`#00000000`)으로 둘 곳: `sheet`, `main`과 그 `pane` 배경. `pane_gaps` 옵션의 `sheet`, `main` 배경도 같습니다.
-  - `chrome`으로 둘 곳: `sidebar`, `panel`
-  - 빼는 것: `sheet`와 `pane_gaps` 옵션의 `corners`. 둥근 모서리는 바깥을 불투명 색으로 칠하므로 배경 이미지 위에서 모서리가 각지게 보입니다.
-  - glass는 루트 `window_blur: true`와 반투명 `background`, `colors`를 씁니다. 사이드바는 투명입니다.
+  - 반투명 남색 `#16172bb3`으로 둘 곳: `sidebar`, `panel`, `pane_gaps` 옵션의 `panel`
+  - 빼는 것: `sheet`와 `pane_gaps` 옵션의 `corners`. 둥근 모서리는 바깥을 불투명 색으로 칠하므로 배경 이미지 위에서 모서리가 각지게 보입니다. 블러를 켜면 Herdr가 어차피 모서리를 끕니다.
+  - macOS 바탕화면 프리셋(`main-nebula-glass`)은 이미지 대신 반투명 `background`, `colors`를 쓰고 사이드바는 투명입니다.
 - Discord 화면 확인용으로 창만 따로 캡처하면(macOS Cmd+Shift+4 → 스페이스) 창 뒤가 빠져서 실제와 다르게 보일 수 있습니다. 영역이나 전체 화면 캡처로 확인합니다.
