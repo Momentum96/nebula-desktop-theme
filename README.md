@@ -7,8 +7,9 @@ Herdr 앱과 Discord(Vencord)를 같은 네뷸라 배경, 보라 포인트, Mono
 
 | 경로 | 내용 |
 |---|---|
-| `herdr/layouts/main-nebula.json` | Herdr 기본 테마 레이아웃. 기본 `main`(0.1.20)을 복제해 창 전체에 네뷸라 이미지를 `cover`로 깔고, `window_blur`로 창 뒤를 흐리게 비춤(glass). 작업 영역과 터미널 배경은 투명(`terminal_opacity: 0`), 사이드바와 파일·변경 패널은 읽기 쉽게 반투명 남색(`#16172bb3`) |
-| `herdr/layouts/main-nebula-glass.json` | macOS 움직이는 바탕화면용 프리셋(`--glass`). 네뷸라 이미지 없이 바탕화면 영상만 비춤 |
+| `herdr/layouts/main-nebula.json` | Herdr 기본 테마 레이아웃. 기본 `main`(0.1.21)에서 생성기로 만든 것으로, 구조, 모드, Look 옵션은 `main`과 같고 보이는 면만 다름. 창 전체에 네뷸라 이미지를 `cover`로 깔고 `window_blur`로 창 뒤를 흐리게 비춤(glass). 탭 줄, 활성 탭, 패널 헤더, 터미널은 비치는 면, 사이드바와 Files·Changes 패널은 반투명 남색(`chrome` = `#16172bb3`) |
+| `herdr/layouts/main-nebula-glass.json` | macOS 움직이는 바탕화면용 프리셋(`--glass`). 네뷸라 이미지 없이 반투명 남색(`#0b1024c0`) 너머로 바탕화면 영상을 비춤 |
+| `herdr/layouts/*.svg` | 두 레이아웃의 미리보기(설정 › Look에 보이는 그림) |
 | `herdr/backgrounds/nebula-1536x1024.png` | 배경 이미지 원본 |
 | `herdr/backgrounds/nebula-1536x1024-glass.png` | `main-nebula`가 쓰는 배경. 원본을 불투명도 80%로 만든 것이라 창 뒤가 흐리게 비침 |
 | `herdr/themes/dracula.json` | Herdr 색 테마(Herdr에 이미 있으면 건드리지 않음) |
@@ -18,13 +19,14 @@ Herdr 앱과 Discord(Vencord)를 같은 네뷸라 배경, 보라 포인트, Mono
 | `discord/nowaywork.theme.css` | 실제로 넣는 완성본(배경이 data URI로 들어 있음). 파일 이름은 처음 만들 때 이름을 그대로 씀 |
 | `discord/nebula-glass.quick.css` | macOS용 Vencord QuickCSS. 글꼴과 포인트 색은 유지하고 정적 이미지를 반투명 남색으로 바꿈 |
 | `scripts/apply.py` | 적용 스크립트(파이썬 표준 라이브러리만 사용) |
+| `scripts/build_herdr_layouts.py` | 설치된 Herdr의 기본 `main.json`에서 두 레이아웃을 다시 만들고, `--check`로 낡았는지 검사 |
 | `scripts/build_discord_theme.py` | `theme.src.css` + `nebula-bg.jpg` → `nowaywork.theme.css` |
 
 Discord 테마 요약: 배경은 네뷸라 이미지 위에 검정 30%, 포인트는 보라 `#A97BFF`(호버 `#BC97FF`, 누름 `#9161F0`, 버튼 글자 흰색), 상태색(온라인, 성공)은 초록 `#57D98B`, 경고 `#FFD75D`, 오류 `#FF5D5D`, 서체는 전부 Monoplex KR Nerd Font, 글자에 옅은 그림자.
 
 ## 사전 조건
 
-- Herdr 앱 0.1.20 이상. 레이아웃이 0.1.20의 `sheet-side`, `sheet-tabs`, `sheet-pane` 모드를 쓰므로 그보다 낮은 버전이면 앱을 먼저 업데이트합니다.
+- Herdr 앱 0.1.21 이상(레이아웃의 `cloned_from.version`). `apply.py`가 버전을 확인하고, 낮으면 아무것도 쓰지 않고 멈춥니다.
 - Python 3.9 이상. Windows에서 `python`이 Microsoft Store 바로가기뿐이면(`python --version`이 버전을 출력하지 않음) Python을 설치합니다.
 - 서체 **Monoplex KR Nerd Font**: https://github.com/y-kim/monoplex 릴리스 `monoplex-kr-nerd-font-1.3.0`(Latest인 CJK판이 아님)의 `MonoplexKRNerdFont_v1.3.0.zip` 안에 있는 `MonoplexKRNerdFont-*.ttf`를 설치합니다.
   - 패밀리 이름은 `Monoplex KR Nerd Font`입니다. 예전 버전(0.0.x, 패밀리 `Monoplex KR Nerd`)이 깔려 있으면 지우고, 그 이름을 쓰는 다른 앱 설정도 새 이름으로 바꿉니다. macOS에서는 `~/.config` 말고도 `~/Library/Application Support/{Code,Cursor}/User/settings.json` 같은 곳에 예전 이름이 남기 쉽습니다.
@@ -69,8 +71,8 @@ python3 scripts/apply.py --glass --only discord
    - Herdr나 Vencord 폴더를 못 찾으면 여기서 멈추고 사람에게 알립니다.
 4. Herdr 적용: `python3 scripts/apply.py --only herdr`
    - 레이아웃, 배경, 설정은 Herdr가 바로 다시 읽습니다(재시작 불필요).
-   - `herdr-app`가 PATH에 있으면 스크립트가 `herdr-app do layout.switch '{"name":"main-nebula"}'`로 레이아웃을 바꿉니다. 없으면 앱에서 `ctrl-shift-l`로 `main-nebula`를 고르라고 사람에게 안내합니다.
-   - 확인: `herdr-app shot herdr.png`로 창을 캡처해 배경 이미지가 보이는지 봅니다(화면 녹화 권한 불필요). 이 캡처는 창 뒤를 담지 않아 반투명 부분이 회색으로 나오므로, glass는 실제 화면(전체 화면 캡처)으로 확인합니다.
+   - `herdr-app`가 PATH에 있으면 스크립트가 `herdr-app do layout.switch '{"name":"main-nebula"}'`로 레이아웃을 바꾸고, `herdr-app status`로 그 레이아웃이 오류 없이 보이는지 확인합니다(아니면 실패 코드로 끝남). 없으면 앱에서 `ctrl-shift-l`로 `main-nebula`를 고르라고 사람에게 안내합니다.
+   - 확인: `herdr-app shot herdr.png`로 창을 캡처해 배경 이미지가 보이는지 봅니다(화면 녹화 권한 불필요). 이 캡처는 반투명 부분을 알파로 저장할 뿐 창 뒤를 담지 않으므로, glass는 실제 화면(전체 화면 캡처)으로 확인합니다.
 5. Discord 적용: **Discord를 완전히 종료한 뒤**(macOS는 Cmd+Q) `python3 scripts/apply.py --only discord`를 실행하고 Discord를 다시 켭니다.
    - Vencord는 설정을 메모리에 들고 있어서, Discord가 켜진 채로 설정 파일을 고치면 반영되지 않고 나중에 덮어써질 수 있습니다.
    - 사람이 Discord를 쓰고 있으면 종료 전에 반드시 허락을 받습니다.
@@ -87,15 +89,16 @@ python3 scripts/apply.py --glass --only discord
 ## 수정하는 법
 
 - Discord 색, 투명도: `discord/theme.src.css`를 고친 뒤 `python3 scripts/build_discord_theme.py`로 완성본을 다시 만들고 커밋합니다. 검정 농도는 `--nww-glass`(현재 `rgba(5, 5, 5, 0.3)`)입니다.
-- 배경 이미지 교체: `herdr/backgrounds/`에 새 이미지를 넣고 `main-nebula.json`의 `background.image`를 바꿉니다. Discord용은 같은 이미지를 JPEG(가로 1536px 안팎, 100KB 이하 권장)로 줄여 `discord/nebula-bg.jpg`에 덮어쓴 뒤 빌드합니다. Vencord는 외부 URL 이미지를 막으므로 data URI로 넣는 이 방식을 유지합니다.
+- 배경 이미지 교체: `herdr/backgrounds/`에 새 이미지를 넣고 `scripts/build_herdr_layouts.py`의 `VARIANTS["main-nebula"]["background"]`를 바꾼 뒤 `python3 scripts/build_herdr_layouts.py`로 다시 만듭니다. `apply.py`가 설치하는 배경 목록도 함께 바꿉니다. Discord용은 같은 이미지를 JPEG(가로 1536px 안팎, 100KB 이하 권장)로 줄여 `discord/nebula-bg.jpg`에 덮어쓴 뒤 빌드합니다. Vencord는 외부 URL 이미지를 막으므로 data URI로 넣는 이 방식을 유지합니다.
 - Vencord 테마 페이지의 성능 경고대로 `:has()` 선택자는 쓰지 않습니다.
 
 ## 알려진 점
 
-- `main-nebula`는 Herdr 0.1.20의 `main`을 복제한 것입니다. Herdr가 크게 바뀌어 레이아웃이 깨지면 최신 `main`을 `herdr-app do layout.clone '{"name":"main","as":"main-nebula"}'`로 다시 복제합니다. 그다음 이 파일의 값을 옮깁니다.
-  - 루트: `window_blur: true`, `background`(`nebula-1536x1024-glass.png` 이미지), `terminal_opacity: 0`
-  - 투명(`#00000000`)으로 둘 곳: `sheet`, `main`과 그 `pane` 배경. `pane_gaps` 옵션의 `sheet`, `main` 배경도 같습니다.
-  - 반투명 남색 `#16172bb3`으로 둘 곳: `sidebar`, `panel`, `pane_gaps` 옵션의 `panel`
-  - 빼는 것: `sheet`와 `pane_gaps` 옵션의 `corners`. 둥근 모서리는 바깥을 불투명 색으로 칠하므로 배경 이미지 위에서 모서리가 각지게 보입니다. 블러를 켜면 Herdr가 어차피 모서리를 끕니다.
-  - macOS 바탕화면 프리셋(`main-nebula-glass`)은 이미지 대신 반투명 `background`, `colors`를 쓰고 사이드바는 투명입니다.
+- 두 레이아웃은 손으로 고치지 않고 `scripts/build_herdr_layouts.py`로 만듭니다. 설치된 Herdr의 기본 `layouts/main.json`을 읽어 보이는 값만 바꿉니다.
+  - Herdr를 업데이트한 뒤 `python3 scripts/build_herdr_layouts.py --check`가 `stale`을 내면, 인자 없이 다시 실행해 레이아웃을 새로 만들고 적용을 확인한 뒤 커밋합니다. 기본 구조가 바뀌어 바꿀 노드를 못 찾으면 생성기가 어느 값이 달라졌는지 말하고 멈춥니다.
+  - 색 원칙: `main`의 토큰 의미를 유지합니다. `colors.background`와 `canvas`는 투명(테마 색조, 알파 0)이라 기본 모드가 칠하는 활성 탭, 탭 발, 패널 헤더가 시트와 한 면이 됩니다. `colors.chrome`은 반투명 남색이고 `sidebar`, `panel`만 이 색으로 칠합니다. 투명한 활성 탭은 틴트된 탭 줄을 뚫을 수 없으므로 탭 줄은 칠하지 않습니다.
+  - 분할 패널은 서로 맞닿은 1px 테두리(`gap: 0`)로 구분합니다. Pane gaps(4/8/12)에서도 시트는 비치는 면이고, 카드는 테두리로 구분합니다.
+  - `corners`는 모두 뺍니다. 블러를 켜면 Herdr가 어차피 둥근 모서리를 끄고, 불투명 바깥색이 이미지 위에 각진 조각으로 보이기 때문입니다.
+  - 색 값을 바꾸려면 `build_herdr_layouts.py`의 `VARIANTS`를 고치고 다시 만듭니다. 미리보기 SVG는 손으로 관리합니다.
+- Herdr 0.1.21의 넘친 탭 가장자리 페이드는 반투명 `chrome`에서 그려지지 않습니다. 기본 `sheet-tabs` 모드가 `chrome` 뒤에 `00`을 붙여 그라데이션 색을 만드는데, `#rrggbbaa`에 붙으면 잘못된 색이 되어 그라데이션이 빠집니다. 숨은 탭 개수 표시와 목록은 정상입니다. 모드를 복제하면 업데이트를 못 받으므로 고치지 않고 Herdr 쪽 수정을 기다립니다.
 - Discord 화면 확인용으로 창만 따로 캡처하면(macOS Cmd+Shift+4 → 스페이스) 창 뒤가 빠져서 실제와 다르게 보일 수 있습니다. 영역이나 전체 화면 캡처로 확인합니다.
